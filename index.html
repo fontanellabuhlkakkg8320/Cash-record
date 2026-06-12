@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>投入成本产出比记录｜多设备同步版</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --blue-bg: #eff6ff;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 34%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .badge {
+      white-space: nowrap;
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--primary-dark);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .stat, .card, .sync-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 231, 235, 0.75);
+    }
+
+    .stat {
+      padding: 16px;
+      min-height: 108px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 850;
+      letter-spacing: -0.03em;
+    }
+
+    .stat .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .positive { color: var(--green) !important; }
+    .negative { color: var(--red) !important; }
+    .neutral { color: var(--text) !important; }
+
+    .sync-card {
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .sync-head {
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      background: var(--blue-bg);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .sync-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .sync-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sync-body {
+      padding: 16px 18px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .sync-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .sync-box h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .sync-box p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      outline: none;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .card { overflow: hidden; }
+
+    .card-header {
+      padding: 18px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .card-header h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .form {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1fr 1.4fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+
+    input, select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      height: 42px;
+      padding: 0 14px;
+      font-weight: 800;
+      font-size: 14px;
+      transition: 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-light {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn-light:hover { background: #e5e7eb; }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--red);
+      border: 1px solid #fecdd3;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row button { flex: 1; }
+
+    .toolbar {
+      padding: 0 18px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 12px 14px;
+      background: #f9fafb;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .diff-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 850;
+    }
+
+    .diff-pill.positive {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .diff-pill.negative {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .diff-pill.neutral {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty {
+      padding: 36px 18px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--line);
+      background: #fbfdff;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 920px) {
+      .hero {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form, .sync-body {
+        grid-template-columns: 1fr;
+      }
+
+      button { width: 100%; }
+
+      .toolbar {
+        flex-direction: column;
+      }
+
+      .toolbar-left, .toolbar-right {
+        width: 100%;
+      }
+
+      .toolbar-left > *, .toolbar-right > * {
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        padding: 20px 12px 48px;
+      }
+
+      .stat .value {
+        font-size: 24px;
+      }
+
+      .sync-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <h1>投入成本产出比记录</h1>
+        <p>记录每天投入金额与产出金额，自动计算盈亏差值与总投入产出比。支持先记录投入、后补产出，适合电脑、手机、GitHub Pages 链接使用。</p>
+      </div>
+      <div class="badge">本地保存 · 支持手动多端同步</div>
+    </section>
+
+    <section class="grid">
+      <div class="stat">
+        <div class="label">总投入</div>
+        <div class="value" id="totalCost">¥0.00</div>
+        <div class="sub">所有记录的投入合计</div>
+      </div>
+      <div class="stat">
+        <div class="label">总产出</div>
+        <div class="value" id="totalReturn">¥0.00</div>
+        <div class="sub">所有记录的回收/中奖/产出合计</div>
+      </div>
+      <div class="stat">
+        <div class="label">总盈亏</div>
+        <div class="value" id="totalProfit">¥0.00</div>
+        <div class="sub">总产出 - 总投入</div>
+      </div>
+      <div class="stat">
+        <div class="label">投入产出比</div>
+        <div class="value" id="roi">0.00%</div>
+        <div class="sub">总盈亏 ÷ 总投入</div>
+      </div>
+    </section>
+
+    <section class="sync-card">
+      <div class="sync-head">
+        <div>
+          <h2>多设备同步</h2>
+          <span>GitHub Pages 只能托管页面，不能自动保存跨设备数据。这里提供手动同步。</span>
+        </div>
+        <button class="btn-light" type="button" id="toggleSyncBtn">展开 / 收起</button>
+      </div>
+
+      <div class="sync-body" id="syncBody">
+        <div class="sync-box">
+          <h3>从当前设备同步到另一台设备</h3>
+          <p>先在当前设备点击生成同步码或同步链接，再到另一台设备打开页面并导入。</p>
+          <div class="btn-row">
+            <button class="btn-primary" type="button" id="makeSyncCodeBtn">生成同步码</button>
+            <button class="btn-light" type="button" id="copySyncCodeBtn">复制同步码</button>
+            <button class="btn-light" type="button" id="makeSyncLinkBtn">生成同步链接</button>
+          </div>
+          <label style="margin-top:12px;" for="syncOutput">同步码 / 同步链接</label>
+          <textarea id="syncOutput" placeholder="生成后的同步码或同步链接会显示在这里"></textarea>
+        </div>
+
+        <div class="sync-box">
+          <h3>从另一台设备导入</h3>
+          <p>把另一台设备生成的同步码粘贴到这里。建议选择“合并导入”，避免覆盖已有记录。</p>
+          <label for="syncInput">粘贴同步码</label>
+          <textarea id="syncInput" placeholder="在这里粘贴同步码"></textarea>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn-primary" type="button" id="mergeSyncBtn">合并导入</button>
+            <button class="btn-danger" type="button" id="replaceSyncBtn">覆盖导入</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 id="formTitle">新增记录</h2>
+      </div>
+
+      <form class="form" id="recordForm">
+        <div>
+          <label for="date">日期</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="cost">当天投入</label>
+          <input type="number" id="cost" min="0" step="0.01" placeholder="可不填，默认 0；例如 100" />
+        </div>
+        <div>
+          <label for="returnAmount">当天产出</label>
+          <input type="number" id="returnAmount" min="0" step="0.01" placeholder="未结算可不填，默认 0；例如 150" />
+        </div>
+        <div>
+          <label for="remark">备注</label>
+          <input type="text" id="remark" placeholder="例如：小组赛第1天 / 比分单 / 胜负单" />
+        </div>
+        <div>
+          <button class="btn-primary" type="submit" id="submitBtn">保存记录</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="filterType" title="筛选">
+            <option value="all">全部记录</option>
+            <option value="win">只看盈利</option>
+            <option value="loss">只看亏损</option>
+            <option value="flat">只看持平</option>
+          </select>
+          <button class="btn-light" type="button" id="cancelEditBtn" style="display:none;">取消编辑</button>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn-light" type="button" id="exportBtn">导出 JSON 备份</button>
+          <button class="btn-light" type="button" id="importBtn">导入 JSON 备份</button>
+          <input class="hidden" type="file" id="importFile" accept=".json" />
+          <button class="btn-danger" type="button" id="clearBtn">清空全部</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>投入</th>
+              <th>产出</th>
+              <th>当日盈亏</th>
+              <th>当日回报率</th>
+              <th>备注</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="recordList"></tbody>
+        </table>
+      </div>
+
+      <div class="empty" id="emptyState">
+        暂无记录。输入当天投入和产出后，系统会自动计算盈亏。
+      </div>
+
+      <div class="note">
+        使用说明：<br />
+        1. 当天投入、当天产出都可以不填；留空会自动按 0 计算。<br />
+        2. 适合“先下单、后结算”的场景：可以先记录投入，比赛结算后再点击“编辑”补充产出。<br />
+        3. 数据保存在当前设备、当前浏览器中；手机和电脑不会自动共用同一份数据。<br />
+        4. GitHub Pages 只负责展示页面，不负责保存你的投注记录。<br />
+        5. 多设备使用时，推荐流程：一台设备记录后生成同步码，另一台设备选择“合并导入”。
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "worldCupCostReturnRecords_v2";
+
+    const form = document.getElementById("recordForm");
+    const dateInput = document.getElementById("date");
+    const costInput = document.getElementById("cost");
+    const returnInput = document.getElementById("returnAmount");
+    const remarkInput = document.getElementById("remark");
+    const recordList = document.getElementById("recordList");
+    const emptyState = document.getElementById("emptyState");
+    const filterType = document.getElementById("filterType");
+
+    const totalCostEl = document.getElementById("totalCost");
+    const totalReturnEl = document.getElementById("totalReturn");
+    const totalProfitEl = document.getElementById("totalProfit");
+    const roiEl = document.getElementById("roi");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const formTitle = document.getElementById("formTitle");
+
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const importFile = document.getElementById("importFile");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const toggleSyncBtn = document.getElementById("toggleSyncBtn");
+    const syncBody = document.getElementById("syncBody");
+    const syncOutput = document.getElementById("syncOutput");
+    const syncInput = document.getElementById("syncInput");
+    const makeSyncCodeBtn = document.getElementById("makeSyncCodeBtn");
+    const copySyncCodeBtn = document.getElementById("copySyncCodeBtn");
+    const makeSyncLinkBtn = document.getElementById("makeSyncLinkBtn");
+    const mergeSyncBtn = document.getElementById("mergeSyncBtn");
+    const replaceSyncBtn = document.getElementById("replaceSyncBtn");
+
+    let records = [];
+    let editingId = null;
+
+    function today() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatMoney(num, withSign = false) {
+      const value = Number(num) || 0;
+      const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+      const abs = Math.abs(value).toFixed(2);
+      return withSign ? `${sign}¥${abs}` : `¥${abs}`;
+    }
+
+    function formatPercent(num) {
+      const value = Number(num) || 0;
+      const sign = value > 0 ? "+" : value < 0 ? "-" : "";
+      return `${sign}${Math.abs(value).toFixed(2)}%`;
+    }
+
+    function profitClass(value) {
+      if (value > 0) return "positive";
+      if (value < 0) return "negative";
+      return "neutral";
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function loadRecords() {
+      try {
+        records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function normalizeRecord(item) {
+      return {
+        id: item.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+        date: item.date,
+        cost: Number(item.cost) || 0,
+        returnAmount: Number(item.returnAmount) || 0,
+        remark: item.remark || "",
+        createdAt: item.createdAt || Date.now(),
+        updatedAt: item.updatedAt || undefined
+      };
+    }
+
+    function getPayload() {
+      return {
+        app: "cost-return-record",
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        records
+      };
+    }
+
+    function encodePayload(payload) {
+      const json = JSON.stringify(payload);
+      const utf8 = encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+        return String.fromCharCode("0x" + p1);
+      });
+      return btoa(utf8);
+    }
+
+    function decodePayload(code) {
+      const clean = String(code || "").trim();
+
+      let rawCode = clean;
+      if (clean.includes("#sync=")) {
+        rawCode = clean.split("#sync=")[1].trim();
+      } else if (clean.includes("#data=")) {
+        rawCode = clean.split("#data=")[1].trim();
+      }
+
+      const binary = atob(rawCode);
+      const json = decodeURIComponent(Array.prototype.map.call(binary, function(c) {
+        return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(""));
+
+      const payload = JSON.parse(json);
+      const list = Array.isArray(payload) ? payload : payload.records;
+
+      if (!Array.isArray(list)) {
+        throw new Error("invalid payload");
+      }
+
+      return list
+        .filter((item) => item.date && item.cost !== undefined && item.returnAmount !== undefined)
+        .map(normalizeRecord);
+    }
+
+    function mergeRecords(imported) {
+      const map = new Map();
+
+      records.forEach((item) => {
+        map.set(item.id, item);
+      });
+
+      imported.forEach((item) => {
+        const existing = map.get(item.id);
+        if (!existing) {
+          map.set(item.id, item);
+          return;
+        }
+
+        const existingTime = existing.updatedAt || existing.createdAt || 0;
+        const importedTime = item.updatedAt || item.createdAt || 0;
+
+        if (importedTime >= existingTime) {
+          map.set(item.id, item);
+        }
+      });
+
+      records = Array.from(map.values());
+    }
+
+    function getFilteredRecords() {
+      const type = filterType.value;
+      return records.filter((item) => {
+        const profit = Number(item.returnAmount) - Number(item.cost);
+        if (type === "win") return profit > 0;
+        if (type === "loss") return profit < 0;
+        if (type === "flat") return profit === 0;
+        return true;
+      });
+    }
+
+    function renderStats() {
+      const totalCost = records.reduce((sum, item) => sum + Number(item.cost || 0), 0);
+      const totalReturn = records.reduce((sum, item) => sum + Number(item.returnAmount || 0), 0);
+      const totalProfit = totalReturn - totalCost;
+      const roi = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0;
+
+      totalCostEl.textContent = formatMoney(totalCost);
+      totalReturnEl.textContent = formatMoney(totalReturn);
+
+      totalProfitEl.textContent = formatMoney(totalProfit, true);
+      totalProfitEl.className = "value " + profitClass(totalProfit);
+
+      roiEl.textContent = formatPercent(roi);
+      roiEl.className = "value " + profitClass(roi);
+    }
+
+    function renderTable() {
+      const list = getFilteredRecords().sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+
+      recordList.innerHTML = "";
+
+      if (list.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      list.forEach((item) => {
+        const cost = Number(item.cost) || 0;
+        const returnAmount = Number(item.returnAmount) || 0;
+        const profit = returnAmount - cost;
+        const dailyRoi = cost > 0 ? (profit / cost) * 100 : 0;
+        const cls = profitClass(profit);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td>${formatMoney(cost)}</td>
+          <td>${formatMoney(returnAmount)}</td>
+          <td><span class="diff-pill ${cls}">${profit > 0 ? "+" : profit < 0 ? "-" : ""}${Math.abs(profit).toFixed(2)}</span></td>
+          <td class="${profitClass(dailyRoi)}" style="font-weight:800;">${formatPercent(dailyRoi)}</td>
+          <td>${escapeHTML(item.remark || "-")}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-light" type="button" onclick="editRecord('${item.id}')">编辑</button>
+              <button class="btn-danger" type="button" onclick="deleteRecord('${item.id}')">删除</button>
+            </div>
+          </td>
+        `;
+        recordList.appendChild(tr);
+      });
+    }
+
+    function render() {
+      renderStats();
+      renderTable();
+    }
+
+    function resetForm() {
+      editingId = null;
+      formTitle.textContent = "新增记录";
+      submitBtn.textContent = "保存记录";
+      cancelEditBtn.style.display = "none";
+      form.reset();
+      dateInput.value = today();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const date = dateInput.value;
+      const cost = costInput.value === "" ? 0 : Number(costInput.value);
+      const returnAmount = returnInput.value === "" ? 0 : Number(returnInput.value);
+      const remark = remarkInput.value.trim();
+
+      if (!date) {
+        alert("请选择日期");
+        return;
+      }
+
+      if (Number.isNaN(cost) || cost < 0 || Number.isNaN(returnAmount) || returnAmount < 0) {
+        alert("投入和产出必须是大于等于 0 的数字");
+        return;
+      }
+
+      if (editingId) {
+        records = records.map((item) => {
+          if (item.id === editingId) {
+            return { ...item, date, cost, returnAmount, remark, updatedAt: Date.now() };
+          }
+          return item;
+        });
+      } else {
+        records.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          date,
+          cost,
+          returnAmount,
+          remark,
+          createdAt: Date.now()
+        });
+      }
+
+      saveRecords();
+      resetForm();
+      render();
+    });
+
+    window.editRecord = function(id) {
+      const item = records.find((record) => record.id === id);
+      if (!item) return;
+
+      editingId = id;
+      formTitle.textContent = "编辑记录";
+      submitBtn.textContent = "保存修改";
+      cancelEditBtn.style.display = "inline-block";
+
+      dateInput.value = item.date;
+      costInput.value = item.cost;
+      returnInput.value = item.returnAmount;
+      remarkInput.value = item.remark || "";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.deleteRecord = function(id) {
+      if (!confirm("确定删除这条记录吗？")) return;
+      records = records.filter((item) => item.id !== id);
+      saveRecords();
+      render();
+      if (editingId === id) resetForm();
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+    filterType.addEventListener("change", renderTable);
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(getPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `投入成本产出比记录备份_${today()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importFile.click());
+
+    importFile.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedRecords = Array.isArray(data) ? data : data.records;
+
+          if (!Array.isArray(importedRecords)) {
+            alert("备份文件格式不正确");
+            return;
+          }
+
+          if (!confirm("导入 JSON 备份会覆盖当前所有记录，确定继续吗？")) return;
+
+          records = importedRecords
+            .filter((item) => item.date && item.cost !== undefined && item.returnAmount !== undefined)
+            .map(normalizeRecord);
+
+          saveRecords();
+          resetForm();
+          render();
+          alert("导入完成");
+        } catch (err) {
+          alert("读取失败，请确认是正确的 JSON 备份文件");
+        } finally {
+          importFile.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (!records.length) {
+        alert("当前没有记录");
+        return;
+      }
+
+      if (!confirm("确定清空全部记录吗？此操作不可恢复。建议先导出备份。")) return;
+
+      records = [];
+      saveRecords();
+      resetForm();
+      render();
+    });
+
+    toggleSyncBtn.addEventListener("click", () => {
+      syncBody.style.display = syncBody.style.display === "none" ? "grid" : "none";
+    });
+
+    makeSyncCodeBtn.addEventListener("click", () => {
+      syncOutput.value = encodePayload(getPayload());
+      syncOutput.focus();
+      syncOutput.select();
+    });
+
+    copySyncCodeBtn.addEventListener("click", async () => {
+      if (!syncOutput.value.trim()) {
+        syncOutput.value = encodePayload(getPayload());
+      }
+
+      try {
+        await navigator.clipboard.writeText(syncOutput.value);
+        alert("已复制");
+      } catch (e) {
+        syncOutput.focus();
+        syncOutput.select();
+        alert("浏览器不允许自动复制，请手动复制文本框内容");
+      }
+    });
+
+    makeSyncLinkBtn.addEventListener("click", () => {
+      const code = encodePayload(getPayload());
+      const baseUrl = location.href.split("#")[0];
+      syncOutput.value = `${baseUrl}#sync=${code}`;
+      syncOutput.focus();
+      syncOutput.select();
+    });
+
+    mergeSyncBtn.addEventListener("click", () => {
+      try {
+        const imported = decodePayload(syncInput.value);
+        mergeRecords(imported);
+        saveRecords();
+        resetForm();
+        render();
+        alert("合并导入完成");
+      } catch (e) {
+        alert("同步码无效，请检查是否复制完整");
+      }
+    });
+
+    replaceSyncBtn.addEventListener("click", () => {
+      try {
+        const imported = decodePayload(syncInput.value);
+        if (!confirm("覆盖导入会替换当前设备的全部记录，确定继续吗？")) return;
+        records = imported;
+        saveRecords();
+        resetForm();
+        render();
+        alert("覆盖导入完成");
+      } catch (e) {
+        alert("同步码无效，请检查是否复制完整");
+      }
+    });
+
+    function checkHashSync() {
+      if (!location.hash.startsWith("#sync=") && !location.hash.startsWith("#data=")) return;
+
+      try {
+        const imported = decodePayload(location.hash);
+        const action = confirm("检测到同步链接。点击“确定”合并导入；点击“取消”不导入。");
+        if (!action) return;
+
+        mergeRecords(imported);
+        saveRecords();
+        resetForm();
+        render();
+        history.replaceState(null, "", location.href.split("#")[0]);
+        alert("同步链接导入完成");
+      } catch (e) {
+        alert("同步链接无效或过长导致损坏");
+      }
+    }
+
+    loadRecords();
+    resetForm();
+    render();
+    checkHashSync();
+  </script>
+</body>
+</html>
